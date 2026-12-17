@@ -41,7 +41,7 @@ This project started as an exploratory analysis of the well-known heart-disease 
 
 The raw file has **1,025 rows, but 723 of them are exact duplicates**. Only 302 patients are unique. This matters a great deal for modelling. With duplicates left in, a random split places identical patients in both the training and test sets, so the model is simply remembering rows it has already seen.
 
-![Leakage experiment](images/01_leakage.png)
+![Leakage experiment](01_leakage.png)
 
 | Setup | Random-forest hold-out accuracy |
 |---|---|
@@ -117,7 +117,7 @@ Nine algorithms were benchmarked, including a dummy baseline: logistic regressio
 
 The strongest single signals are the exercise-test and vessel variables. Cholesterol and fasting blood sugar are weak on their own.
 
-![Share of target = 1 by category](images/03_categorical_rates.png)
+![Share of target = 1 by category](03_categorical_rates.png)
 
 | Feature | Effect size | p-value |
 |---|---|---|
@@ -130,11 +130,11 @@ The strongest single signals are the exercise-test and vessel variables. Cholest
 
 ## Model comparison
 
-![Model benchmark](images/05_model_benchmark.png)
+![Model benchmark](05_model_benchmark.png)
 
 All nine algorithms beat the majority-class baseline (54% accuracy) by a wide margin and sit close together at 82–85%. Tuning and ensembling gave small, consistent gains rather than a jump:
 
-![Default versus tuned models](images/06_default_vs_tuned.png)
+![Default versus tuned models](06_default_vs_tuned.png)
 
 The soft-voting ensemble was selected using training data only, because it combines a high ROC-AUC with low fold-to-fold variance. An ablation check showed the engineered `hr_pct` feature helped by less than a point.
 
@@ -142,7 +142,7 @@ The soft-voting ensemble was selected using training data only, because it combi
 
 The selected model was refitted on the training set and scored **once** on the locked test set.
 
-![Test-set evaluation](images/07_test_evaluation.png)
+![Test-set evaluation](07_test_evaluation.png)
 
 | Metric | Test score |
 |---|---|
@@ -158,17 +158,17 @@ The confidence intervals are wide because the test set holds only 61 patients. T
 ### Threshold and calibration
 Using out-of-fold predictions on training data only, the best balanced decision threshold was **0.52**, almost identical to the default 0.5, so no re-thresholding was needed. The calibration curve shows the predicted probabilities track observed outcomes reasonably well.
 
-![Threshold sweep and calibration](images/08_threshold_calibration.png)
+![Threshold sweep and calibration](08_threshold_calibration.png)
 
 ## What drives the predictions
 
 Permutation importance was measured on held-out cross-validation folds, not on training data. The number of coloured vessels (`ca`), `thal` and chest-pain type (`cp`) dominate. `sex`, `thalach`, `slope`, `exang` and `oldpeak` contribute smaller amounts. Cholesterol, resting blood pressure, fasting blood sugar and resting ECG add almost nothing once the others are known.
 
-![Permutation importance](images/09_permutation_importance.png)
+![Permutation importance](09_permutation_importance.png)
 
 The logistic-regression odds ratios show the direction of each effect:
 
-![Odds ratios](images/10_odds_ratios.png)
+![Odds ratios](10_odds_ratios.png)
 
 These are **associations, not causal effects**.
 
